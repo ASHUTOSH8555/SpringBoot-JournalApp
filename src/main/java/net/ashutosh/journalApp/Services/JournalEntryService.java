@@ -30,7 +30,7 @@ public class JournalEntryService {
 //          user.setUserName(null); // Agar Transactional Annotation nhi lga hoga toh ye exception throw krarega
              // kyuki User Entity me username aur password not null annotaion lga hua hai aur ye username
              // ko null kr rha hai jise conflict ho rha hai.
-            userService.saveNewEntry(user);
+            userService.saveUser(user); // saveNewEntry nahi — woh password dobara encode kar deta hai
         }
         catch (Exception e) {
             log.error("Exception occurred while saving journal entry", e);
@@ -49,10 +49,21 @@ public class JournalEntryService {
     public Optional <JournalEntry> findById(ObjectId id){
         return journalEntryRepository.findById(id);
     }
-    public void deleteById(ObjectId id, String userName){
-        User user = userService.findByUserName(userName);
-        user.getJournalEntries().removeIf(x -> x.getId().equals(id));
-        userService.saveNewEntry(user );
-        journalEntryRepository.deleteById(id);
+
+    @Transactional
+    public boolean deleteById(ObjectId id, String userName){
+        boolean removed = false;
+        try {
+            User user = userService.findByUserName(userName);
+            removed = user.getJournalEntries().removeIf(x -> x.getId().equals(id));
+            if(removed){
+                userService.saveNewUser(user);
+                journalEntryRepository.deleteById(id);
+            }
+        }catch (Exception e){
+            System.out.println(e);
+            throw new RuntimeException("An error occurred while deleting the entry.", e);
+        }
+        return removed;
     }
 }
