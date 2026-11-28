@@ -36,6 +36,11 @@ public class UserService {
     public void saveUser(User user) {
         userEntryRepository.save(user);
     }
+    public void saveAdmin(User user){
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        user.setRoles(Arrays.asList("User","ADMIN"));
+        userEntryRepository.save(user);
+    }
 
     public Optional <User> findById(ObjectId id){
         return userEntryRepository.findById(id);
