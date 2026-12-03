@@ -21,10 +21,22 @@ public class UserService {
 
     private static final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public void saveNewEntry(User user){
+    public boolean saveNewEntry(User user){
+        try{
             user.setPassword(passwordEncoder.encode(user.getPassword()));
             user.setRoles(Arrays.asList("User"));
             userEntryRepository.save(user);
+            return true;
+        }
+        catch (Exception e){
+            log.info("hhahahahahha");
+            log.error("error occurred");
+            log.warn("warning");
+            log.trace("hhahahahahha");
+            log.debug("hhahahahahha");
+
+            return false;
+        }
     }
     public void saveNewUser(User user){
         userEntryRepository.save(user);
